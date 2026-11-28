@@ -1,0 +1,80 @@
+import { connection } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+import { CreateUnitForm } from './CreateUnitForm';
+
+function formatRupiah(amount: number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export async function UnitsSection({ projectId }: { projectId?: string }) {
+  await connection();
+  const supabase = await createClient();
+
+  const { data: projects } = await supabase
+    .from('projects')
+    .select('id, name')
+    .order('name', { ascending: true });
+
+  let unitsQuery = supabase
+    .from('units')
+    .select('id, project_id, unit_code, unit_type, land_area_m2, building_area_m2, price_idr, status, projects(name)')
+    .order('created_at', { ascending: false });
+
+  if (projectId) {
+    unitsQuery = unitsQuery.eq('project_id', projectId);
+  }
+
+  const { data: units, error } = await unitsQuery;
+
+  return (
+    <div className="space-y-6">
+      <CreateUnitForm projects={projects ?? []} defaultProjectId={projectId} />
+
+      {error ? (
+        <p className="rounded-lg border border-red-900/60 bg-red-950/40 p-3 text-xs text-red-300">
+          Gagal memuat units: {error.message}
+        </p>
+      ) : !units || units.length === 0 ? (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 text-center text-sm text-slate-400">
+          Belum ada unit terdaftar untuk filter saat ini.
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {units.map((unit) => {
+            const linkedProject = Array.isArray(unit.projects)
+              ? unit.projects[0]
+              : unit.projects;
+            return (
+              <div
+                key={unit.id}
+                className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-white">
+                    {unit.unit_code} · {unit.unit_type}
+                  </span>
+                  <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] uppercase text-emerald-400">
+                    {unit.status}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400">
+                  Project: {linkedProject?.name ?? '-'}
+                </p>
+                <p className="text-xs text-slate-300">
+                  LT/LB: {unit.land_area_m2 ?? '-'} / {unit.building_area_m2 ?? '-'} m²
+                </p>
+                <p className="text-sm font-semibold text-emerald-400">
+                  {formatRupiah(Number(unit.price_idr || 0))}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

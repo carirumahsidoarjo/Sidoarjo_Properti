@@ -3,7 +3,7 @@ export default function Page() {
     <main className="min-h-screen bg-slate-950 p-8 text-white">
       <h1 className="text-2xl font-bold">Payments</h1>
       <p className="mt-3 text-slate-400">
-        Modul Payments Property Hub.
+        Modul Payments NDALEM PRABU.
       </p>
       <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900 p-6">
         Database integration and CRUD module will be implemented here.

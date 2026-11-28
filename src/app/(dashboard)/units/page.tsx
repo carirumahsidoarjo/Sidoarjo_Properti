@@ -1,13 +1,31 @@
-export default function Page() {
+import { Suspense } from 'react';
+import { UnitsSection } from '@/components/units/UnitsSection';
+
+export default async function UnitsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ projectId?: string }>;
+}) {
+  const { projectId } = await searchParams;
+
   return (
-    <main className="min-h-screen bg-slate-950 p-8 text-white">
-      <h1 className="text-2xl font-bold">Units</h1>
-      <p className="mt-3 text-slate-400">
-        Modul Units Property Hub.
-      </p>
-      <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900 p-6">
-        Database integration and CRUD module will be implemented here.
+    <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+      <div>
+        <h1 className="text-xl font-semibold text-white">Units</h1>
+        <p className="text-xs text-slate-400">
+          Kelola unit/kavling, luas tanah & bangunan, harga, serta status ketersediaan per project.
+        </p>
       </div>
+
+      <Suspense
+        fallback={
+          <div className="h-40 animate-pulse rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-400">
+            Memuat data units...
+          </div>
+        }
+      >
+        <UnitsSection projectId={projectId} />
+      </Suspense>
     </main>
   );
 }
