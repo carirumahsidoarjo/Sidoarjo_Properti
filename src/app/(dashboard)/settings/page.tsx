@@ -1,11 +1,12 @@
+import { Suspense } from 'react';
 import { connection } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
 
-export default async function DashboardPage() {
+async function SettingsContent() {
   await connection();
-
   const supabase = await createClient();
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -16,25 +17,47 @@ export default async function DashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('full_name, role')
+    .select('id, full_name, email, phone, role, is_active')
     .eq('id', user.id)
-    .single();
-
-  const renderedAt = Date.now();
+    .maybeSingle();
 
   return (
-    <main className="min-h-screen bg-slate-950 p-6 text-white">
-      <div className="mx-auto max-w-4xl space-y-4">
-        <h1 className="text-2xl font-semibold">NDALEM PRABU Dashboard</h1>
-        <p className="text-sm text-slate-300">
-          Login berhasil sebagai{' '}
-          <span className="font-medium text-emerald-400">
-            {profile?.full_name || user.email}
-          </span>{' '}
-          ({profile?.role || 'agent'}).
+    <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-2 text-sm">
+      <p>
+        <span className="text-slate-400">Nama:</span>{' '}
+        <span className="font-medium text-white">{profile?.full_name || '-'}</span>
+      </p>
+      <p>
+        <span className="text-slate-400">Email:</span>{' '}
+        <span className="text-white">{profile?.email || user.email}</span>
+      </p>
+      <p>
+        <span className="text-slate-400">Role:</span>{' '}
+        <span className="uppercase text-emerald-400">{profile?.role || 'agent'}</span>
+      </p>
+    </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+      <div>
+        <h1 className="text-xl font-semibold text-white">Settings</h1>
+        <p className="text-xs text-slate-400">
+          Pengaturan akun dan informasi profil pengguna NDALEM PRABU.
         </p>
-        <p className="text-xs text-slate-500">Sync timestamp: {renderedAt}</p>
       </div>
+
+      <Suspense
+        fallback={
+          <div className="h-28 animate-pulse rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-400">
+            Memuat pengaturan akun...
+          </div>
+        }
+      >
+        <SettingsContent />
+      </Suspense>
     </main>
   );
 }

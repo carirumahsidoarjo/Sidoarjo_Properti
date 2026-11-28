@@ -1,13 +1,20 @@
 import { Suspense } from 'react';
 import { UnitsSection } from '@/components/units/UnitsSection';
 
-export default async function UnitsPage({
+async function UnitsContent({
   searchParams,
 }: {
   searchParams: Promise<{ projectId?: string }>;
 }) {
   const { projectId } = await searchParams;
+  return <UnitsSection projectId={projectId} />;
+}
 
+export default function UnitsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ projectId?: string }>;
+}) {
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
       <div>
@@ -24,7 +31,7 @@ export default async function UnitsPage({
           </div>
         }
       >
-        <UnitsSection projectId={projectId} />
+        <UnitsContent searchParams={searchParams} />
       </Suspense>
     </main>
   );
