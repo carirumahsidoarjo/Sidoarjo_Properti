@@ -48,7 +48,7 @@ export async function DashboardOverview() {
   const [{ data: projects }, { data: units }] = await Promise.all([
     supabase
       .from('projects')
-      .select('id, name, location, is_active, created_at')
+      .select('id, name, location, is_active, status, created_at')
       .order('created_at', { ascending: false }),
     supabase
       .from('units')
@@ -56,7 +56,9 @@ export async function DashboardOverview() {
   ]);
 
   const totalProjects = projects?.length ?? 0;
-  const activeProjects = projects?.filter((p) => p.is_active).length ?? 0;
+  const soldProjectsCount =
+    projects?.filter((p) => p.status === 'sold' || p.is_active === false).length ?? 0;
+  const activeProjects = totalProjects - soldProjectsCount;
 
   const allUnits = units ?? [];
   const totalUnits = allUnits.length;
@@ -75,7 +77,6 @@ export async function DashboardOverview() {
 
   return (
     <div className="space-y-6">
-      {/* Grid Modul Bergaya Squircle */}
       <section className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5">
         <div className="mb-3.5 flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#26211B]">Menu Utama</h3>
@@ -102,7 +103,6 @@ export async function DashboardOverview() {
         </div>
       </section>
 
-      {/* KPI Cards */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs">
           <div className="flex items-center justify-between text-[#7B7267]">
@@ -112,7 +112,9 @@ export async function DashboardOverview() {
             </span>
           </div>
           <p className="mt-2.5 text-2xl font-bold text-[#26211B]">{totalProjects}</p>
-          <p className="mt-1 text-[11px] text-[#7B7267]">{activeProjects} project aktif</p>
+          <p className="mt-1 text-[11px] text-[#7B7267]">
+            {activeProjects} aktif · {soldProjectsCount} sold
+          </p>
         </div>
 
         <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs">
@@ -158,7 +160,6 @@ export async function DashboardOverview() {
         </div>
       </section>
 
-      {/* Aksi Cepat */}
       <section className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#26211B]">Agenda & Aksi Cepat</h3>
@@ -196,7 +197,6 @@ export async function DashboardOverview() {
         </div>
       </section>
 
-      {/* Ringkasan Project Terbaru */}
       <section className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
@@ -230,6 +230,8 @@ export async function DashboardOverview() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {recentProjects.map((project) => {
+              const isProjectSold =
+                project.status === 'sold' || project.is_active === false;
               const projectUnits = allUnits.filter((u) => u.project_id === project.id);
               const readyCount = projectUnits.filter(
                 (u) => u.status === 'available'
@@ -250,9 +252,15 @@ export async function DashboardOverview() {
                       {project.location}
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#E7F2E9] px-3 py-1 text-xs font-semibold text-[#3D6B47]">
-                    {readyCount}/{projectUnits.length} Ready
-                  </span>
+                  {isProjectSold ? (
+                    <span className="rounded-full bg-[#4E3824] px-3 py-1 text-xs font-bold text-white">
+                      SOLD OUT
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-[#E7F2E9] px-3 py-1 text-xs font-semibold text-[#3D6B47]">
+                      {readyCount}/{projectUnits.length} Ready
+                    </span>
+                  )}
                 </Link>
               );
             })}
