@@ -38,7 +38,7 @@ export async function UserProfileCard() {
       <div className="mb-3.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <img
-            src="/images/ndalem-prabu-logo.svg"
+            src="/images/ndalem-prabu-logo.jpg"
             alt="Emblem NDALEM PRABU"
             className="h-9 w-9 rounded-xl border border-[#E5DFD3]"
           />

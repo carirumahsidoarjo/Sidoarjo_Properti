@@ -12,12 +12,12 @@ export function PropertyBrandLogo({
   return (
     <div className="flex items-center gap-2.5">
       <img
-        src="/images/ndalem-prabu-logo.svg"
+        src="/images/ndalem-prabu-logo.jpg"
         alt="Logo NDALEM PRABU PROPERTI"
         width={size}
         height={size}
         style={{ width: size, height: size }}
-        className="shrink-0 rounded-xl shadow-2xs"
+        className="shrink-0 rounded-xl border border-[#E5DFD3] bg-white object-cover shadow-2xs"
       />
       <div className="leading-tight">
         <span

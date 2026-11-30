@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { KeyRound, User, Sparkles, Lock } from 'lucide-react';
+import { KeyRound, User, Lock, Sparkles } from 'lucide-react';
+import { PropertyBrandLogo } from '@/components/brand/PropertyBrandLogo';
 import { createClient } from '@/lib/supabase/client';
 
 function normalizeUsername(raw: string) {
