@@ -18,11 +18,18 @@ export async function UserProfileCard() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, full_name, email, phone, role, is_active')
+    .select('id, username, full_name, email, phone, role, is_active')
     .eq('id', user.id)
     .maybeSingle();
 
-  const displayName = profile?.full_name || user.email || 'Pengguna';
+  const metaUsername =
+    typeof user.user_metadata?.username === 'string'
+      ? user.user_metadata.username.trim()
+      : '';
+  const emailPrefix = user.email ? user.email.split('@')[0] : '';
+  const activeUsername =
+    profile?.username?.trim() || metaUsername || emailPrefix || 'pengguna';
+  const greetingName = activeUsername;
   const roleLabel = profile?.role || 'agent';
 
   return (
@@ -30,7 +37,7 @@ export async function UserProfileCard() {
       <div className="mb-3.5 flex items-center justify-between">
         <div>
           <p className="text-sm font-bold text-[#26211B]">NDALEM PRABU</p>
-          <p className="text-xs text-[#7B7267]">{displayName}</p>
+          <p className="text-xs text-[#7B7267]">@{activeUsername}</p>
         </div>
         <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#ECE7DD] bg-[#FAF8F4] text-[#5C4632]">
           <Bell className="h-4 w-4" />
@@ -56,10 +63,10 @@ export async function UserProfileCard() {
         </div>
 
         <h2 className="mt-4 text-xl font-bold tracking-tight sm:text-2xl">
-          Halo, {displayName}
+          Halo, {greetingName}
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-white/85 sm:text-sm">
-          {profile?.email || user.email} · Ringkasan stok kavling, proyek aktif, dan alur transaksi harian Anda.
+          @{activeUsername} · Ringkasan stok kavling, proyek aktif, dan alur transaksi harian Anda.
         </p>
       </div>
     </section>
