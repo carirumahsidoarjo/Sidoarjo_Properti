@@ -35,11 +35,11 @@ export async function UnitsSection({ projectId }: { projectId?: string }) {
       <CreateUnitForm projects={projects ?? []} defaultProjectId={projectId} />
 
       {error ? (
-        <p className="rounded-lg border border-red-900/60 bg-red-950/40 p-3 text-xs text-red-300">
+        <p className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">
           Gagal memuat units: {error.message}
         </p>
       ) : !units || units.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 text-center text-sm text-slate-400">
+        <div className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-6 text-center text-sm text-[#7B7267]">
           Belum ada unit terdaftar untuk filter saat ini.
         </div>
       ) : (
@@ -51,23 +51,23 @@ export async function UnitsSection({ projectId }: { projectId?: string }) {
             return (
               <div
                 key={unit.id}
-                className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2"
+                className="space-y-2 rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-white">
+                  <span className="text-sm font-bold text-[#26211B]">
                     {unit.unit_code} · {unit.unit_type}
                   </span>
-                  <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] uppercase text-emerald-400">
+                  <span className="rounded-full bg-[#F3EFE6] px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#6B4E2E]">
                     {unit.status}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#7B7267]">
                   Project: {linkedProject?.name ?? '-'}
                 </p>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-[#4C453C]">
                   LT/LB: {unit.land_area_m2 ?? '-'} / {unit.building_area_m2 ?? '-'} m²
                 </p>
-                <p className="text-sm font-semibold text-emerald-400">
+                <p className="text-sm font-bold text-[#3D6B47]">
                   {formatRupiah(Number(unit.price_idr || 0))}
                 </p>
               </div>

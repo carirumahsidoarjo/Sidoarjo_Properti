@@ -16,17 +16,17 @@ export default function UnitsPage({
   searchParams: Promise<{ projectId?: string }>;
 }) {
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+    <main className="mx-auto max-w-5xl space-y-6 px-4 pt-5 sm:px-6">
       <div>
-        <h1 className="text-xl font-semibold text-white">Units</h1>
-        <p className="text-xs text-slate-400">
+        <h1 className="text-xl font-bold text-[#26211B]">Units</h1>
+        <p className="text-xs text-[#7B7267]">
           Kelola unit/kavling, luas tanah & bangunan, harga, serta status ketersediaan per project.
         </p>
       </div>
 
       <Suspense
         fallback={
-          <div className="h-40 animate-pulse rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-400">
+          <div className="h-40 animate-pulse rounded-3xl border border-[#E5DFD3] bg-white/70 p-4 text-xs text-[#7B7267]">
             Memuat data units...
           </div>
         }

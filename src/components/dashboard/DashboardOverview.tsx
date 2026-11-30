@@ -4,12 +4,15 @@ import {
   Building2,
   Home,
   CheckCircle2,
-  Clock,
   BadgeDollarSign,
   Plus,
   ArrowUpRight,
   Users,
   CalendarCheck,
+  Wallet,
+  BadgePercent,
+  Settings,
+  MapPin,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 
@@ -26,6 +29,17 @@ function formatRupiahRingkas(amount: number) {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+const MODULE_TILES = [
+  { href: '/projects', label: 'Projects', icon: Building2, bg: 'bg-[#3D7A7A]' },
+  { href: '/units', label: 'Units', icon: Home, bg: 'bg-[#C47A3A]' },
+  { href: '/customers', label: 'Customers', icon: Users, bg: 'bg-[#B4657A]' },
+  { href: '/bookings', label: 'Bookings', icon: CalendarCheck, bg: 'bg-[#5B6FA6]' },
+  { href: '/payments', label: 'Payments', icon: Wallet, bg: 'bg-[#4C8458]' },
+  { href: '/commissions', label: 'Komisi', icon: BadgePercent, bg: 'bg-[#8D6E63]' },
+  { href: '/settings', label: 'Profil', icon: Settings, bg: 'bg-[#6D6A64]' },
+  { href: '/dashboard', label: 'Ringkasan', icon: CheckCircle2, bg: 'bg-[#7A6238]' },
+];
 
 export async function DashboardOverview() {
   await connection();
@@ -61,134 +75,153 @@ export async function DashboardOverview() {
 
   return (
     <div className="space-y-6">
+      {/* Grid Modul Bergaya Squircle */}
+      <section className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5">
+        <div className="mb-3.5 flex items-center justify-between">
+          <h3 className="text-sm font-bold text-[#26211B]">Menu Utama</h3>
+          <span className="text-[11px] text-[#7B7267]">Akses modul cepat</span>
+        </div>
+
+        <div className="grid grid-cols-4 gap-3 sm:gap-4">
+          {MODULE_TILES.map(({ href, label, icon: Icon, bg }) => (
+            <Link
+              key={label}
+              href={href}
+              className="group flex flex-col items-center gap-1.5 rounded-2xl p-1.5 text-center transition hover:bg-[#FAF8F4]"
+            >
+              <span
+                className={`flex h-12 w-12 items-center justify-center rounded-2xl ${bg} text-white shadow-xs transition-transform group-hover:-translate-y-0.5 sm:h-13 sm:w-13`}
+              >
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="line-clamp-1 text-[11px] font-medium text-[#3B342C] sm:text-xs">
+                {label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* KPI Cards */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[#7B7267]">
             <span className="text-xs font-medium">Total Project</span>
-            <Building2 className="h-4 w-4 text-emerald-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E6F0EF] text-[#3D7A7A]">
+              <Building2 className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-white">{totalProjects}</p>
-          <p className="mt-1 text-[11px] text-slate-400">
-            {activeProjects} project aktif dipasarkan
-          </p>
+          <p className="mt-2.5 text-2xl font-bold text-[#26211B]">{totalProjects}</p>
+          <p className="mt-1 text-[11px] text-[#7B7267]">{activeProjects} project aktif</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[#7B7267]">
             <span className="text-xs font-medium">Unit Available</span>
-            <Home className="h-4 w-4 text-sky-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F7ECE2] text-[#C47A3A]">
+              <Home className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-white">
+          <p className="mt-2.5 text-2xl font-bold text-[#26211B]">
             {availableUnits.length}
-            <span className="text-sm font-normal text-slate-500"> / {totalUnits}</span>
+            <span className="text-sm font-normal text-[#8F867A]"> / {totalUnits}</span>
           </p>
-          <p className="mt-1 text-[11px] text-sky-400">Siap dipasarkan & survei</p>
+          <p className="mt-1 text-[11px] font-medium text-[#C47A3A]">Siap dipasarkan</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-medium">Booked / Terjual</span>
-            <CheckCircle2 className="h-4 w-4 text-amber-400" />
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[#7B7267]">
+            <span className="text-xs font-medium">Booked / Sold</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E9EDF7] text-[#5B6FA6]">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-white">
+          <p className="mt-2.5 text-2xl font-bold text-[#26211B]">
             {bookedOrReserved.length + soldUnits.length}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-[#7B7267]">
             {bookedOrReserved.length} booking · {soldUnits.length} sold
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[#7B7267]">
             <span className="text-xs font-medium">Nilai Stok Ready</span>
-            <BadgeDollarSign className="h-4 w-4 text-emerald-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E7F2E9] text-[#4C8458]">
+              <BadgeDollarSign className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-xl font-bold text-emerald-400 sm:text-2xl">
+          <p className="mt-2.5 text-xl font-bold text-[#3D6B47] sm:text-2xl">
             {formatRupiahRingkas(availableInventoryValue)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">Estimasi omzet unit tersedia</p>
+          <p className="mt-1 text-[11px] text-[#7B7267]">Valuasi unit tersedia</p>
         </div>
       </section>
 
       {/* Aksi Cepat */}
-      <section className="space-y-2.5">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Aksi Cepat
-        </h3>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <section className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-sm font-bold text-[#26211B]">Agenda & Aksi Cepat</h3>
+          <span className="rounded-full bg-[#F3EFE6] px-2.5 py-0.5 text-[11px] font-medium text-[#6B5742]">
+            {availableUnits.length} unit ready
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <Link
             href="/projects"
-            className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+            className="flex items-center justify-between rounded-2xl border border-[#E8E2D5] bg-[#FAF8F4] px-4 py-3 text-xs font-semibold text-[#26211B] transition hover:border-[#C9B99F] hover:bg-[#F3EFE6]"
           >
-            <span className="flex items-center gap-2">
-              <Plus className="h-4 w-4" />
-              Tambah Project
+            <span className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#4E3824] text-white">
+                <Plus className="h-4 w-4" />
+              </span>
+              Tambah Project / Cluster Baru
             </span>
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className="h-4 w-4 text-[#7B7267]" />
           </Link>
 
           <Link
             href="/units"
-            className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 text-xs font-semibold text-white transition hover:border-slate-700"
+            className="flex items-center justify-between rounded-2xl border border-[#E8E2D5] bg-[#FAF8F4] px-4 py-3 text-xs font-semibold text-[#26211B] transition hover:border-[#C9B99F] hover:bg-[#F3EFE6]"
           >
-            <span className="flex items-center gap-2">
-              <Plus className="h-4 w-4 text-sky-400" />
-              Tambah Unit
+            <span className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#C47A3A] text-white">
+                <Plus className="h-4 w-4" />
+              </span>
+              Input Unit / Kavling & Harga
             </span>
-            <ArrowUpRight className="h-4 w-4 text-slate-400" />
-          </Link>
-
-          <Link
-            href="/customers"
-            className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 text-xs font-semibold text-white transition hover:border-slate-700"
-          >
-            <span className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-amber-400" />
-              Data Buyer
-            </span>
-            <ArrowUpRight className="h-4 w-4 text-slate-400" />
-          </Link>
-
-          <Link
-            href="/bookings"
-            className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 text-xs font-semibold text-white transition hover:border-slate-700"
-          >
-            <span className="flex items-center gap-2">
-              <CalendarCheck className="h-4 w-4 text-purple-400" />
-              Input Booking
-            </span>
-            <ArrowUpRight className="h-4 w-4 text-slate-400" />
+            <ArrowUpRight className="h-4 w-4 text-[#7B7267]" />
           </Link>
         </div>
       </section>
 
       {/* Ringkasan Project Terbaru */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
+      <section className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-white">Project & Stok Unit</h3>
-            <p className="text-xs text-slate-400">
-              Ringkasan ketersediaan kavling per lokasi perumahan
+            <h3 className="text-sm font-bold text-[#26211B]">Project & Stok Unit</h3>
+            <p className="text-xs text-[#7B7267]">
+              Klik project untuk melihat dan memperbarui unit kavling
             </p>
           </div>
           <Link
             href="/projects"
-            className="text-xs font-medium text-emerald-400 hover:underline"
+            className="text-xs font-semibold text-[#6B4E2E] hover:underline"
           >
-            Semua Project →
+            Lihat semua →
           </Link>
         </div>
 
         {recentProjects.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center">
-            <p className="text-sm text-slate-300">Belum ada project terdaftar.</p>
-            <p className="mt-1 text-xs text-slate-500">
-              Mulai dengan menambahkan cluster atau lokasi perumahan pertama Anda.
+          <div className="rounded-2xl border border-dashed border-[#DDD5C7] bg-[#FAF8F4] p-6 text-center">
+            <p className="text-sm font-medium text-[#26211B]">Belum ada project terdaftar.</p>
+            <p className="mt-1 text-xs text-[#7B7267]">
+              Tambahkan cluster atau lokasi perumahan pertama untuk mulai mengelola stok unit.
             </p>
             <Link
               href="/projects"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950"
+              className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#4E3824] px-4 py-2 text-xs font-semibold text-white"
             >
               <Plus className="h-3.5 w-3.5" />
               Buat Project Pertama
@@ -206,20 +239,20 @@ export async function DashboardOverview() {
                 <Link
                   key={project.id}
                   href={`/units?projectId=${project.id}`}
-                  className="group flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 transition hover:border-emerald-500/40"
+                  className="group flex items-center justify-between rounded-2xl border border-[#ECE7DD] bg-[#FAF8F4] p-4 transition hover:border-[#C5B399] hover:bg-[#FFFFFF]"
                 >
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-white group-hover:text-emerald-400">
+                    <p className="text-sm font-bold text-[#26211B] group-hover:text-[#6B4E2E]">
                       {project.name}
                     </p>
-                    <p className="text-xs text-slate-400">{project.location}</p>
+                    <p className="inline-flex items-center gap-1 text-xs text-[#7B7267]">
+                      <MapPin className="h-3 w-3 text-[#C47A3A]" />
+                      {project.location}
+                    </p>
                   </div>
-                  <div className="text-right">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
-                      <Clock className="h-3 w-3" />
-                      {readyCount}/{projectUnits.length} Ready
-                    </span>
-                  </div>
+                  <span className="rounded-full bg-[#E7F2E9] px-3 py-1 text-xs font-semibold text-[#3D6B47]">
+                    {readyCount}/{projectUnits.length} Ready
+                  </span>
                 </Link>
               );
             })}

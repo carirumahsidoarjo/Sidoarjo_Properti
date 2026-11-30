@@ -60,11 +60,11 @@ export function CreateProjectForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/80 p-4"
+      className="space-y-3.5 rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5"
     >
-      <h2 className="text-sm font-semibold text-white">Tambah Project Baru</h2>
+      <h2 className="text-sm font-bold text-[#26211B]">Tambah Project Baru</h2>
       {errorMsg && (
-        <p className="rounded bg-red-950/60 p-2 text-xs text-red-300">{errorMsg}</p>
+        <p className="rounded-xl bg-red-50 p-2.5 text-xs text-red-700">{errorMsg}</p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <input
@@ -73,7 +73,7 @@ export function CreateProjectForm() {
           placeholder="Nama project (misal: Puri Sambisari)"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+          className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#26211B] placeholder:text-[#9A9185] focus:border-[#8A5A2B] focus:bg-white focus:outline-none"
         />
         <input
           type="text"
@@ -81,27 +81,27 @@ export function CreateProjectForm() {
           placeholder="Lokasi / Kecamatan (misal: Gedangan, Sidoarjo)"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+          className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#26211B] placeholder:text-[#9A9185] focus:border-[#8A5A2B] focus:bg-white focus:outline-none"
         />
         <input
           type="text"
           placeholder="Akses jalan / catatan rute"
           value={accessNotes}
           onChange={(e) => setAccessNotes(e.target.value)}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+          className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#26211B] placeholder:text-[#9A9185] focus:border-[#8A5A2B] focus:bg-white focus:outline-none"
         />
         <input
           type="text"
           placeholder="Nama developer / partner"
           value={developerName}
           onChange={(e) => setDeveloperName(e.target.value)}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+          className="rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#26211B] placeholder:text-[#9A9185] focus:border-[#8A5A2B] focus:bg-white focus:outline-none"
         />
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 disabled:opacity-50"
+        className="rounded-full bg-[#4E3824] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#3A291A] disabled:opacity-50"
       >
         {loading ? 'Menyimpan...' : 'Simpan Project'}
       </button>

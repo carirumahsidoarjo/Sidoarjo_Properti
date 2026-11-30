@@ -4,10 +4,10 @@ import { ProjectsList } from '@/components/projects/ProjectsList';
 
 export default function ProjectsPage() {
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+    <main className="mx-auto max-w-5xl space-y-6 px-4 pt-5 sm:px-6">
       <div>
-        <h1 className="text-xl font-semibold text-white">Projects</h1>
-        <p className="text-xs text-slate-400">
+        <h1 className="text-xl font-bold text-[#26211B]">Projects</h1>
+        <p className="text-xs text-[#7B7267]">
           Kelola daftar proyek perumahan atau cluster beserta lokasi dan akses rute.
         </p>
       </div>
@@ -16,7 +16,7 @@ export default function ProjectsPage() {
 
       <Suspense
         fallback={
-          <div className="h-32 animate-pulse rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-400">
+          <div className="h-32 animate-pulse rounded-3xl border border-[#E5DFD3] bg-white/70 p-4 text-xs text-[#7B7267]">
             Memuat daftar projects...
           </div>
         }

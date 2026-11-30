@@ -23,10 +23,10 @@ export function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={loading}
-      className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 rounded-full border border-[#E2DDD2] bg-[#FAF8F4] px-3.5 py-1.5 text-xs font-medium text-[#5C4632] shadow-2xs transition hover:border-[#C8B9A6] hover:bg-[#EFECE4] disabled:opacity-50"
     >
-      <LogOut className="h-3.5 w-3.5" />
-      <span>{loading ? 'Keluar...' : 'Logout'}</span>
+      <LogOut className="h-3.5 w-3.5 text-[#8A5A2B]" />
+      <span>{loading ? 'Keluar...' : 'Keluar'}</span>
     </button>
   );
 }

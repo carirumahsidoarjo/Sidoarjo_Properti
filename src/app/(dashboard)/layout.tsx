@@ -6,9 +6,9 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-[#F6F3EC] text-[#26211B] selection:bg-[#E7DEC8] selection:text-[#26211B]">
       <DashboardNav />
-      <div>{children}</div>
+      <div className="pb-10">{children}</div>
     </div>
   );
 }

@@ -13,7 +13,7 @@ export async function ProjectsList() {
 
   if (error) {
     return (
-      <p className="rounded-lg border border-red-900/60 bg-red-950/40 p-3 text-xs text-red-300">
+      <p className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">
         Gagal memuat projects: {error.message}
       </p>
     );
@@ -21,7 +21,7 @@ export async function ProjectsList() {
 
   if (!projects || projects.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 text-center text-sm text-slate-400">
+      <div className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-6 text-center text-sm text-[#7B7267]">
         Belum ada data project. Tambahkan project pertama Anda di atas.
       </div>
     );
@@ -32,27 +32,27 @@ export async function ProjectsList() {
       {projects.map((project) => (
         <div
           key={project.id}
-          className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4"
+          className="flex flex-col justify-between rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5"
         >
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold text-white">{project.name}</h3>
-              <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">
+              <h3 className="font-bold text-[#26211B]">{project.name}</h3>
+              <span className="rounded-full bg-[#E7F2E9] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D6B47]">
                 {project.is_active ? 'Aktif' : 'Arsip'}
               </span>
             </div>
-            <p className="text-xs text-slate-400">{project.location}</p>
+            <p className="text-xs text-[#7B7267]">{project.location}</p>
             {project.access_notes && (
-              <p className="text-xs text-slate-300">Akses: {project.access_notes}</p>
+              <p className="text-xs text-[#4C453C]">Akses: {project.access_notes}</p>
             )}
             {project.developer_name && (
-              <p className="text-xs text-slate-500">Developer: {project.developer_name}</p>
+              <p className="text-xs text-[#8F867A]">Developer: {project.developer_name}</p>
             )}
           </div>
-          <div className="mt-4 pt-2 border-t border-slate-800/80 flex justify-end">
+          <div className="mt-4 flex justify-end border-t border-[#F0ECE3] pt-3">
             <Link
               href={`/units?projectId=${project.id}`}
-              className="text-xs font-medium text-emerald-400 hover:underline"
+              className="text-xs font-semibold text-[#6B4E2E] hover:underline"
             >
               Kelola Unit →
             </Link>
