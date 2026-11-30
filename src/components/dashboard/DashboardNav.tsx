@@ -12,6 +12,7 @@ import {
   BadgePercent,
   Settings,
 } from 'lucide-react';
+import { PropertyBrandLogo } from '@/components/brand/PropertyBrandLogo';
 import { LogoutButton } from './LogoutButton';
 
 const NAV_ITEMS = [
@@ -53,7 +54,7 @@ const NAV_ITEMS = [
   },
   {
     href: '/commissions',
-    label: 'Commissions',
+    label: 'Komisi',
     icon: BadgePercent,
     tileBg: 'bg-[#8D6E63] text-white',
   },
@@ -71,18 +72,8 @@ export function DashboardNav() {
   return (
     <header className="sticky top-0 z-20 border-b border-[#EAE5DC] bg-[#FAF8F4]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/dashboard" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#4E3824] text-xs font-bold text-[#FBF9F5] shadow-2xs">
-            NP
-          </span>
-          <div className="leading-tight">
-            <span className="block text-sm font-bold tracking-tight text-[#26211B]">
-              NDALEM PRABU PROPERTI
-            </span>
-            <span className="block text-[10px] font-medium text-[#7B7267]">
-              Property & Sales Workspace
-            </span>
-          </div>
+        <Link href="/dashboard" className="group">
+          <PropertyBrandLogo size={36} showTagline />
         </Link>
 
         <LogoutButton />

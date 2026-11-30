@@ -2,6 +2,7 @@ import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { Bell, ShieldCheck, Sparkles } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import { PropertyBrandLogo } from '@/components/brand/PropertyBrandLogo';
 
 export async function UserProfileCard() {
   await connection();
@@ -34,10 +35,17 @@ export async function UserProfileCard() {
 
   return (
     <section className="overflow-hidden rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-xs sm:p-5">
-      <div className="mb-3.5 flex items-center justify-between">
-        <div>
-          <p className="text-sm font-bold text-[#26211B]">NDALEM PRABU</p>
-          <p className="text-xs text-[#7B7267]">@{activeUsername}</p>
+      <div className="mb-3.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/images/ndalem-prabu-logo.svg"
+            alt="Emblem NDALEM PRABU"
+            className="h-9 w-9 rounded-xl border border-[#E5DFD3]"
+          />
+          <div>
+            <p className="text-sm font-bold text-[#26211B]">NDALEM PRABU</p>
+            <p className="text-xs text-[#7B7267]">@{activeUsername}</p>
+          </div>
         </div>
         <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#ECE7DD] bg-[#FAF8F4] text-[#5C4632]">
           <Bell className="h-4 w-4" />

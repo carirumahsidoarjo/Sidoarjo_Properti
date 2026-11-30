@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="28" fill="#4E3824"/>
+  <rect x="6" y="6" width="108" height="108" rx="23" stroke="#C9A87C" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Atap rumah & aksen kavling modern -->
+  <path d="M26 54L60 27L94 54" stroke="#FBF9F5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35 61L60 41L85 61" stroke="#D89B5F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Pilar & pintu utama -->
+  <path d="M38 56V88H82V56" stroke="#FBF9F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 88V69C53 65.134 56.134 62 60 62C63.866 62 67 65.134 67 69V88" stroke="#D89B5F" stroke-width="4" stroke-linecap="round"/>
+</svg>
