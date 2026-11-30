@@ -2,6 +2,7 @@ import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getUserAccessRole } from '@/lib/auth/canManage';
 import { CreatePaymentForm } from './CreatePaymentForm';
+import { InstallmentAlertsPanel } from '@/components/installments/InstallmentAlertsPanel';
 
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat('id-ID', {
@@ -24,7 +25,11 @@ export async function PaymentsSection() {
   const supabase = await createClient();
   const { canManage } = await getUserAccessRole();
 
-  const [{ data: bookings }, { data: payments, error }] = await Promise.all([
+  const [
+    { data: bookings },
+    { data: payments, error },
+    { data: rawSchedules },
+  ] = await Promise.all([
     supabase
       .from('bookings')
       .select('id, booking_code, customers(full_name), units(unit_code, projects(name))')
@@ -35,6 +40,12 @@ export async function PaymentsSection() {
         'id, receipt_code, payment_type, amount_idr, payment_date, channel, notes, bookings(booking_code, customers(full_name), units(unit_code))'
       )
       .order('payment_date', { ascending: false }),
+    supabase
+      .from('installment_schedules')
+      .select(
+        'id, booking_id, installment_no, due_date, amount_idr, status, last_notified_at, bookings(booking_code, customers(full_name, phone), units(unit_code, projects(name)))'
+      )
+      .order('due_date', { ascending: true }),
   ]);
 
   const bookingOptions = (bookings ?? []).map((b) => {
@@ -47,8 +58,37 @@ export async function PaymentsSection() {
       : null;
     return {
       id: b.id,
-      booking_code: b.booking_code,
-      customer_name: cust?.full_name ?? 'Buyer',
+      label: `${b.booking_code} · ${cust?.full_name ?? 'Buyer'} (${proj?.name ?? ''} ${unit?.unit_code ?? ''})`.trim(),
+    };
+  });
+
+  const scheduleRows = (rawSchedules ?? []).map((s) => {
+    const bk = Array.isArray(s.bookings) ? s.bookings[0] : s.bookings;
+    const cust = bk?.customers
+      ? Array.isArray(bk.customers)
+        ? bk.customers[0]
+        : bk.customers
+      : null;
+    const unit = bk?.units
+      ? Array.isArray(bk.units)
+        ? bk.units[0]
+        : bk.units
+      : null;
+    const proj = unit?.projects
+      ? Array.isArray(unit.projects)
+        ? unit.projects[0]
+        : unit.projects
+      : null;
+    return {
+      id: s.id,
+      booking_id: s.booking_id,
+      installment_no: s.installment_no,
+      due_date: s.due_date,
+      amount_idr: Number(s.amount_idr || 0),
+      status: s.status,
+      last_notified_at: s.last_notified_at,
+      customer_name: cust?.full_name ?? 'Customer',
+      customer_phone: cust?.phone ?? '-',
       unit_label: `${proj?.name ?? ''} ${unit?.unit_code ?? ''}`.trim(),
     };
   });
@@ -65,8 +105,19 @@ export async function PaymentsSection() {
         <p className="mt-1 text-2xl font-bold text-[#3D6B47]">{formatRupiah(totalCollected)}</p>
       </div>
 
+      <InstallmentAlertsPanel
+        bookings={bookingOptions}
+        schedules={scheduleRows}
+        canManage={canManage}
+      />
+
       {canManage ? (
-        <CreatePaymentForm bookings={bookingOptions} />
+        <CreatePaymentForm bookings={bookingOptions.map((b) => ({
+          id: b.id,
+          booking_code: b.label.split(' · ')[0] || b.id,
+          customer_name: b.label,
+          unit_label: '',
+        }))} />
       ) : (
         <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] px-4 py-3 text-xs text-[#7B7267]">
           Mode lihat saja: Anda hanya dapat melihat catatan pembayaran.
