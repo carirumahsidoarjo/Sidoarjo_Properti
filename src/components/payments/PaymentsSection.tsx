@@ -1,0 +1,119 @@
+import { connection } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+import { CreatePaymentForm } from './CreatePaymentForm';
+
+function formatRupiah(amount: number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+const TYPE_LABEL: Record<string, string> = {
+  booking_fee: 'UTJ / Booking Fee',
+  dp: 'Uang Muka (DP)',
+  installment: 'Angsuran',
+  akad_settlement: 'Pelunasan Akad',
+  other: 'Lainnya',
+};
+
+export async function PaymentsSection() {
+  await connection();
+  const supabase = await createClient();
+
+  const [{ data: bookings }, { data: payments, error }] = await Promise.all([
+    supabase
+      .from('bookings')
+      .select('id, booking_code, customers(full_name), units(unit_code, projects(name))')
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('payments')
+      .select(
+        'id, receipt_code, payment_type, amount_idr, payment_date, channel, notes, bookings(booking_code, customers(full_name), units(unit_code))'
+      )
+      .order('payment_date', { ascending: false }),
+  ]);
+
+  const bookingOptions = (bookings ?? []).map((b) => {
+    const cust = Array.isArray(b.customers) ? b.customers[0] : b.customers;
+    const unit = Array.isArray(b.units) ? b.units[0] : b.units;
+    const proj = unit?.projects
+      ? Array.isArray(unit.projects)
+        ? unit.projects[0]
+        : unit.projects
+      : null;
+    return {
+      id: b.id,
+      booking_code: b.booking_code,
+      customer_name: cust?.full_name ?? 'Buyer',
+      unit_label: `${proj?.name ?? ''} ${unit?.unit_code ?? ''}`.trim(),
+    };
+  });
+
+  const totalCollected = (payments ?? []).reduce(
+    (sum, p) => sum + Number(p.amount_idr || 0),
+    0
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5">
+        <p className="text-xs font-medium text-[#7B7267]">Total Dana Masuk Tercatat</p>
+        <p className="mt-1 text-2xl font-bold text-[#3D6B47]">{formatRupiah(totalCollected)}</p>
+      </div>
+
+      <CreatePaymentForm bookings={bookingOptions} />
+
+      {error ? (
+        <p className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">
+          Gagal memuat data payments: {error.message}
+        </p>
+      ) : !payments || payments.length === 0 ? (
+        <div className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-6 text-center text-sm text-[#7B7267]">
+          Belum ada catatan pembayaran masuk.
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {payments.map((pay) => {
+            const bk = Array.isArray(pay.bookings) ? pay.bookings[0] : pay.bookings;
+            const cust = bk?.customers
+              ? Array.isArray(bk.customers)
+                ? bk.customers[0]
+                : bk.customers
+              : null;
+            const unit = bk?.units
+              ? Array.isArray(bk.units)
+                ? bk.units[0]
+                : bk.units
+              : null;
+
+            return (
+              <div
+                key={pay.id}
+                className="space-y-2 rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-4 shadow-2xs sm:p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#6B4E2E]">{pay.receipt_code}</span>
+                  <span className="rounded-full bg-[#E7F2E9] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D6B47]">
+                    {TYPE_LABEL[pay.payment_type] ?? pay.payment_type}
+                  </span>
+                </div>
+                <p className="text-sm font-bold text-[#26211B]">
+                  {cust?.full_name ?? 'Buyer'} · Kavling {unit?.unit_code ?? '-'}
+                </p>
+                <p className="text-xs text-[#7B7267]">
+                  {pay.payment_date} · {pay.channel} ({bk?.booking_code ?? '-'})
+                </p>
+                {pay.notes && <p className="text-xs text-[#5D554B]">{pay.notes}</p>}
+                <p className="border-t border-[#F0ECE3] pt-2 text-sm font-bold text-[#3D6B47]">
+                  {formatRupiah(Number(pay.amount_idr || 0))}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
