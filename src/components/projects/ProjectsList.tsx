@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getUserAccessRole } from '@/lib/auth/canManage';
 import { ProjectCardActions } from './ProjectCardActions';
 
 export async function ProjectsList() {
   await connection();
   const supabase = await createClient();
+  const { canManage } = await getUserAccessRole();
 
   const { data: projects, error } = await supabase
     .from('projects')
@@ -23,7 +25,7 @@ export async function ProjectsList() {
   if (!projects || projects.length === 0) {
     return (
       <div className="rounded-3xl border border-[#E5DFD3] bg-[#FFFFFF] p-6 text-center text-sm text-[#7B7267]">
-        Belum ada data project. Tambahkan project pertama Anda di atas.
+        Belum ada data project terdaftar.
       </div>
     );
   }
@@ -67,11 +69,13 @@ export async function ProjectsList() {
             </div>
 
             <div className="mt-4 space-y-3 border-t border-[#F0ECE3] pt-3">
-              <ProjectCardActions
-                projectId={project.id}
-                projectName={project.name}
-                currentStatus={currentStatus}
-              />
+              {canManage && (
+                <ProjectCardActions
+                  projectId={project.id}
+                  projectName={project.name}
+                  currentStatus={currentStatus}
+                />
+              )}
 
               <div className="flex justify-end">
                 <Link

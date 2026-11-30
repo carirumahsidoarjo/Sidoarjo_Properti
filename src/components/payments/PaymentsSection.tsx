@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getUserAccessRole } from '@/lib/auth/canManage';
 import { CreatePaymentForm } from './CreatePaymentForm';
 
 function formatRupiah(amount: number) {
@@ -21,6 +22,7 @@ const TYPE_LABEL: Record<string, string> = {
 export async function PaymentsSection() {
   await connection();
   const supabase = await createClient();
+  const { canManage } = await getUserAccessRole();
 
   const [{ data: bookings }, { data: payments, error }] = await Promise.all([
     supabase
@@ -63,7 +65,13 @@ export async function PaymentsSection() {
         <p className="mt-1 text-2xl font-bold text-[#3D6B47]">{formatRupiah(totalCollected)}</p>
       </div>
 
-      <CreatePaymentForm bookings={bookingOptions} />
+      {canManage ? (
+        <CreatePaymentForm bookings={bookingOptions} />
+      ) : (
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] px-4 py-3 text-xs text-[#7B7267]">
+          Mode lihat saja: Anda hanya dapat melihat catatan pembayaran.
+        </div>
+      )}
 
       {error ? (
         <p className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">

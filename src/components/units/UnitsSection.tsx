@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getUserAccessRole } from '@/lib/auth/canManage';
 import { CreateUnitForm } from './CreateUnitForm';
 
 function formatRupiah(amount: number) {
@@ -13,6 +14,7 @@ function formatRupiah(amount: number) {
 export async function UnitsSection({ projectId }: { projectId?: string }) {
   await connection();
   const supabase = await createClient();
+  const { canManage } = await getUserAccessRole();
 
   const { data: projects } = await supabase
     .from('projects')
@@ -32,7 +34,13 @@ export async function UnitsSection({ projectId }: { projectId?: string }) {
 
   return (
     <div className="space-y-6">
-      <CreateUnitForm projects={projects ?? []} defaultProjectId={projectId} />
+      {canManage ? (
+        <CreateUnitForm projects={projects ?? []} defaultProjectId={projectId} />
+      ) : (
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] px-4 py-3 text-xs text-[#7B7267]">
+          Mode lihat saja: Anda hanya dapat melihat daftar unit tanpa mengubah atau menambah data.
+        </div>
+      )}
 
       {error ? (
         <p className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">

@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getUserAccessRole } from '@/lib/auth/canManage';
 import { CreateCommissionForm } from './CreateCommissionForm';
 
 function formatRupiah(amount: number) {
@@ -13,6 +14,7 @@ function formatRupiah(amount: number) {
 export async function CommissionsSection() {
   await connection();
   const supabase = await createClient();
+  const { canManage } = await getUserAccessRole();
 
   const [{ data: bookings }, { data: commissions, error }] = await Promise.all([
     supabase
@@ -58,7 +60,13 @@ export async function CommissionsSection() {
         </div>
       </div>
 
-      <CreateCommissionForm bookings={bookingOptions} />
+      {canManage ? (
+        <CreateCommissionForm bookings={bookingOptions} />
+      ) : (
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] px-4 py-3 text-xs text-[#7B7267]">
+          Mode lihat saja: Anda hanya dapat melihat data komisi.
+        </div>
+      )}
 
       {error ? (
         <p className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">

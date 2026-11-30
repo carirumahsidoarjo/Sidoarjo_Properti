@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getUserAccessRole } from '@/lib/auth/canManage';
 import { CreateBookingForm } from './CreateBookingForm';
 
 function formatRupiah(amount: number) {
@@ -13,6 +14,7 @@ function formatRupiah(amount: number) {
 export async function BookingsSection({ customerId }: { customerId?: string }) {
   await connection();
   const supabase = await createClient();
+  const { canManage } = await getUserAccessRole();
 
   const [{ data: customers }, { data: units }, { data: bookings, error }] = await Promise.all([
     supabase
@@ -45,11 +47,17 @@ export async function BookingsSection({ customerId }: { customerId?: string }) {
 
   return (
     <div className="space-y-6">
-      <CreateBookingForm
-        customers={customers ?? []}
-        availableUnits={availableUnits}
-        defaultCustomerId={customerId}
-      />
+      {canManage ? (
+        <CreateBookingForm
+          customers={customers ?? []}
+          availableUnits={availableUnits}
+          defaultCustomerId={customerId}
+        />
+      ) : (
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] px-4 py-3 text-xs text-[#7B7267]">
+          Mode lihat saja: Anda hanya dapat melihat riwayat booking tanpa menambah atau mengubah transaksi.
+        </div>
+      )}
 
       {error ? (
         <p className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">

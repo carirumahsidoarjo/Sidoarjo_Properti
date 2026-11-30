@@ -1,6 +1,26 @@
 import { Suspense } from 'react';
+import { connection } from 'next/server';
 import { CreateProjectForm } from '@/components/projects/CreateProjectForm';
 import { ProjectsList } from '@/components/projects/ProjectsList';
+import { getUserAccessRole } from '@/lib/auth/canManage';
+
+async function ProjectsContent() {
+  await connection();
+  const { canManage } = await getUserAccessRole();
+
+  return (
+    <div className="space-y-6">
+      {canManage ? (
+        <CreateProjectForm />
+      ) : (
+        <div className="rounded-2xl border border-[#E5DFD3] bg-[#FFFFFF] px-4 py-3 text-xs text-[#7B7267]">
+          Mode lihat saja: hanya akun terdaftar dengan hak kelola yang dapat menambah, mengubah, atau menghapus project.
+        </div>
+      )}
+      <ProjectsList />
+    </div>
+  );
+}
 
 export default function ProjectsPage() {
   return (
@@ -12,8 +32,6 @@ export default function ProjectsPage() {
         </p>
       </div>
 
-      <CreateProjectForm />
-
       <Suspense
         fallback={
           <div className="h-32 animate-pulse rounded-3xl border border-[#E5DFD3] bg-white/70 p-4 text-xs text-[#7B7267]">
@@ -21,7 +39,7 @@ export default function ProjectsPage() {
           </div>
         }
       >
-        <ProjectsList />
+        <ProjectsContent />
       </Suspense>
     </main>
   );
