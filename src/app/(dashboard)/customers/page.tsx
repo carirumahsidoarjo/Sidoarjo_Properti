@@ -1,13 +1,28 @@
-export default function Page() {
+import { Suspense } from 'react';
+import { CreateCustomerForm } from '@/components/customers/CreateCustomerForm';
+import { CustomersList } from '@/components/customers/CustomersList';
+
+export default function CustomersPage() {
   return (
-    <main className="min-h-screen bg-slate-950 p-8 text-white">
-      <h1 className="text-2xl font-bold">Customers</h1>
-      <p className="mt-3 text-slate-400">
-        Modul Customers NDALEM PRABU.
-      </p>
-      <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900 p-6">
-        Database integration and CRUD module will be implemented here.
+    <main className="mx-auto max-w-5xl space-y-6 px-4 pt-5 sm:px-6">
+      <div>
+        <h1 className="text-xl font-bold text-[#26211B]">Customers</h1>
+        <p className="text-xs text-[#7B7267]">
+          Database prospek buyer, kontak WhatsApp, rencana pembayaran, dan progres follow-up.
+        </p>
       </div>
+
+      <CreateCustomerForm />
+
+      <Suspense
+        fallback={
+          <div className="h-32 animate-pulse rounded-3xl border border-[#E5DFD3] bg-white/70 p-4 text-xs text-[#7B7267]">
+            Memuat data buyer...
+          </div>
+        }
+      >
+        <CustomersList />
+      </Suspense>
     </main>
   );
 }
